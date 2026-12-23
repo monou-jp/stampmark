@@ -1,0 +1,22 @@
+{
+  "name": "stampmark",
+  "version": "1.0.0",
+  "description": "日付印や認印の見た目を、画面と印刷に出すライブラリ",
+  "main": "stampmark.js",
+  "unpkg": "stampmark.min.js",
+  "jsdelivr": "stampmark.min.js",
+  "files": [
+    "stampmark.js",
+    "stampmark.min.js"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monou-jp/stampmark.git"
+  },
+  "homepage": "https://monou-jp.github.io/stampmark/",
+  "author": "門王 (https://monou.jp)",
+  "license": "BSD-3-Clause"
+}

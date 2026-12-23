@@ -1,0 +1,6 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const S = require('../stampmark.js');
+test('日付の書き方', () => { assert.equal(S.dateText('2026-12-03'), "'26.12.3"); assert.equal(S.dateText('2026/12/23', 'wareki'), '8.12.23'); assert.equal(S.dateText('2019-05-01', 'wareki'), '1.5.1'); assert.equal(S.dateText('2026-1-2', 'iso'), '2026-01-02'); assert.throws(() => S.dateText('2026-02-30')); assert.throws(() => S.dateText('2019-04-30', 'wareki')); assert.match(S.dateText('today', 'iso'), /^\d{4}-\d\d-\d\d$/); });
+test('種類ごとに作れる', () => { for (const o of [{ name: '林' }, { name: '山田' }, { name: '佐々木' }, { name: '長谷川勇' }, { type: 'date', name: '山田', top: '総務部', date: '2026-12-23' }, { type: 'square', name: '株式会社見本商事' }, { type: 'label', name: '承認' }]) { const s = S.svg(o); assert.match(s, /^<svg [^>]*role="img" aria-label="[^"]+"/); assert.ok(!/NaN|undefined/.test(s), s); } });
+test('値に含まれる記号を無害にする', () => { const s = S.svg({ type: 'date', name: '<script>"', top: "a'b&", date: '2026-12-23' }); assert.ok(!s.includes('<script')); assert.throws(() => S.svg({ name: '山田', color: 'red" onload="x' })); assert.throws(() => S.svg({ name: '山田', size: '1px;x' })); });
+test('長すぎる・空はエラー', () => { assert.throws(() => S.svg({ name: '一二三四五六七' })); assert.throws(() => S.svg({ name: ' ' })); assert.throws(() => S.svg({ type: 'x', name: 'a' })); });
