@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>点検表の見本 | StampMark</title>
+<meta name="description" content="StampMark の日付印を、行ごとの確認印として使う点検表の見本です。">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#1b2a36;--sub:#526371;--line:#c9d1d8;--key:#0b5c7a}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf0;color:var(--ink);font:15px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+.bar{background:var(--key);color:#fff;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.bar a{color:#fff}.bar strong{margin-right:auto}
+.bar button{font:inherit;padding:.3rem .9rem;border-radius:.35rem;border:1px solid #fff;background:#fff;color:var(--key);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.sheet{max-width:60rem;margin:1.5rem auto;background:#fff;padding:1.5rem;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+h1{font-size:1.4rem;margin:0 0 .3rem}.meta{margin:0 0 1rem;color:var(--sub);font-size:.9rem}
+.who{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem}.who input{font:inherit;padding:.25rem .5rem;width:8rem;border:1px solid #8a95a3;border-radius:.35rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:36rem}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:middle}
+th{background:#f3f6f8}
+td.stamp{width:22mm;height:18mm;text-align:center;padding:0}
+td.op{width:7rem;text-align:center}
+td.op button{font:inherit;font-size:.85rem;padding:.2rem .7rem;border:1px solid var(--key);border-radius:.35rem;background:#fff;color:var(--key);cursor:pointer}
+.code{margin-top:1.5rem}.code pre{background:#16222c;color:#e8eef3;padding:.8rem 1rem;border-radius:.45rem;overflow:auto;font:.85rem/1.7 Consolas,Menlo,monospace}
+@media print{body{background:#fff}.bar,.who,td.op,th.op,.code{display:none}.sheet{box-shadow:none;margin:0;max-width:none}}
+</style>
+<script src="../stampmark.js" defer></script>
+</head>
+<body>
+<div class="bar"><strong>点検表の見本</strong><a href="../">← StampMark の説明へ</a><button type="button" onclick="print()">印刷する</button></div>
+<div class="sheet">
+  <h1>サーバー室 日常点検表</h1>
+  <p class="meta">2026年12月 ／ 情報システム課</p>
+  <div class="who"><label for="me">確認する人</label><input id="me" value="高橋" maxlength="6"></div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>点検の項目</th><th>確認印</th><th class="op">操作</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <div class="code">
+    <p>「確認」を押すと、その行の要素に <code>data-name</code>・<code>data-date</code>・<code>data-stampmark</code> を付けるだけで、StampMark が自動で印を描きます（JavaScript から描く関数は呼んでいません）。</p>
+<pre><code>span.setAttribute('data-name', '高橋');
+span.setAttribute('data-date', StampMark.today());
+span.setAttribute('data-stampmark', 'date');</code></pre>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+    var items = ['空調の温度（18〜27℃）', '無停電電源装置のランプ', 'サーバーの異常ランプ', 'ラックの施錠', '入退室の記録', '消火器の位置と圧力'];
+    var done = { 0: ['佐藤', '2026-12-23'], 1: ['佐藤', '2026-12-23'] };
+    var body = document.getElementById('rows');
+    items.forEach(function (t, i) {
+        var tr = body.insertRow();
+        tr.insertCell().textContent = t;
+        var cell = tr.insertCell(); cell.className = 'stamp';
+        var span = document.createElement('span');
+        span.setAttribute('data-top', '確認');
+        span.setAttribute('data-size', '15');
+        cell.appendChild(span);
+        var op = tr.insertCell(); op.className = 'op';
+        var b = document.createElement('button'); b.type = 'button';
+        op.appendChild(b);
+        function set(name, date) {
+            // data-stampmark を付けた時点で印になる。外せば印の対象から外れる
+            if (name) { span.setAttribute('data-name', name); span.setAttribute('data-date', date); span.setAttribute('data-stampmark', 'date'); b.textContent = '取り消す'; }
+            else { span.removeAttribute('data-stampmark'); span.removeAttribute('data-name'); span.textContent = ''; b.textContent = '確認'; }
+        }
+        b.addEventListener('click', function () {
+            if (span.hasAttribute('data-stampmark')) set(null);
+            else { var me = document.getElementById('me').value.trim(); if (!me) { document.getElementById('me').focus(); return; } set(me, StampMark.today()); }
+        });
+        set.apply(null, done[i] || [null]);
+    });
+});
+</script>
+</body>
+</html>

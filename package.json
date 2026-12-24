@@ -1,22 +1,50 @@
 {
   "name": "stampmark",
-  "version": "1.0.0",
-  "description": "日付印や認印の見た目を、画面と印刷に出すライブラリ",
+  "version": "1.1.0",
+  "description": "日付印や認印の見た目を、画面と印刷に出すライブラリ（SVG・依存なし）",
+  "keywords": [
+    "hanko",
+    "inkan",
+    "stamp",
+    "seal",
+    "japanese",
+    "svg",
+    "印鑑",
+    "日付印",
+    "押印欄",
+    "和暦"
+  ],
   "main": "stampmark.js",
+  "types": "stampmark.d.ts",
   "unpkg": "stampmark.min.js",
   "jsdelivr": "stampmark.min.js",
   "files": [
     "stampmark.js",
-    "stampmark.min.js"
+    "stampmark.min.js",
+    "stampmark.d.ts"
   ],
   "scripts": {
-    "test": "node --test"
+    "build": "node scripts/build.js",
+    "check": "node scripts/build.js --check",
+    "test": "node --test test/",
+    "serve": "node scripts/serve.js",
+    "shots": "node scripts/screenshots.js"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/monou-jp/stampmark.git"
   },
+  "bugs": {
+    "url": "https://github.com/monou-jp/stampmark/issues"
+  },
   "homepage": "https://monou-jp.github.io/stampmark/",
   "author": "門王 (https://monou.jp)",
-  "license": "BSD-3-Clause"
+  "license": "BSD-3-Clause",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "terser": "^5.51.4"
+  }
 }

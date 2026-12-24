@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><style>
+body{margin:0;width:1200px;height:300px;background:#fff;font:16px/1.5 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;color:#1b2a36;display:flex;align-items:center;justify-content:center;gap:70px}
+.stampmark-box{--stampmark-cell:30mm;font-size:18px}.stampmark-box th{font-size:18px!important;padding:6px 10px!important}
+p{margin:0 0 10px;font-weight:700}
+</style><script src="../../stampmark.js" defer></script></head><body>
+<div><p>押印欄（和暦）</p><div id="a"></div></div>
+<div><p>認印だけの欄</p><div id="b"></div></div>
+<script>document.addEventListener('DOMContentLoaded',function(){
+StampMark.box('#a',[{label:'部長'},{label:'課長',name:'佐藤',date:'2026-12-23'},{label:'担当',name:'山田',date:'2026-12-22'}],{format:'wareki',size:24});
+StampMark.box('#b',[{label:'確認'},{label:'作成',name:'鈴木'}],{size:22});});</script></body></html>

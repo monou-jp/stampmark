@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>稟議書の見本 | StampMark</title>
+<meta name="description" content="StampMark の押印欄を使った、稟議書と承認の流れの見本です。">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#1b2a36;--sub:#526371;--line:#c9d1d8;--key:#0b5c7a}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf0;color:var(--ink);font:15px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+.bar{background:var(--key);color:#fff;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.bar a{color:#fff}.bar strong{margin-right:auto}
+.bar button,.ops button{font:inherit;padding:.3rem .9rem;border-radius:.35rem;border:1px solid #fff;background:#fff;color:var(--key);cursor:pointer}
+.bar button.s{background:transparent;color:#fff}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.sheet{width:210mm;max-width:calc(100% - 2rem);min-height:297mm;margin:1.5rem auto;background:#fff;padding:18mm 16mm;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+h1{font-size:1.7rem;letter-spacing:.5em;margin:0 0 .5rem}
+.meta{font-size:.9rem;color:var(--sub);margin:0}
+table.f{width:100%;border-collapse:collapse;margin-top:1.4rem}
+table.f th,table.f td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+table.f th{width:8em;background:#f3f6f8;font-weight:700}
+.ops{display:flex;gap:.3rem;margin-top:.4rem;justify-content:flex-end;flex-wrap:wrap}
+.ops button{border-color:var(--key);font-size:.82rem;padding:.2rem .6rem}
+.ops button:disabled{opacity:.4;cursor:default}
+.ops select{font:inherit;font-size:.85rem;padding:.15rem .3rem}
+.result{margin-top:1rem;text-align:right;min-height:16mm}
+.log{margin-top:1.4rem;font-size:.85rem;color:var(--sub)}.log ol{margin:.3rem 0;padding-left:1.4rem}
+.hint{max-width:210mm;margin:0 auto 2rem;padding:0 1rem;color:var(--sub);font-size:.9rem}
+@media(max-width:40rem){.sheet{padding:1.2rem;min-height:0}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}.bar,.ops,.hint,.log{display:none}
+  .sheet{margin:0;box-shadow:none;max-width:none}
+}
+</style>
+<script src="../stampmark.js" defer></script>
+</head>
+<body>
+<div class="bar"><strong>稟議書の見本</strong><a href="../">← StampMark の説明へ</a><button type="button" class="s" id="clear">はじめに戻す</button><button type="button" onclick="print()">印刷する</button></div>
+
+<div class="sheet">
+  <div class="head">
+    <div>
+      <h1>稟議書</h1>
+      <p class="meta">稟議番号 R-2026-0457 ／ 起案日 2026年12月22日</p>
+    </div>
+    <div>
+      <div id="approval"></div>
+      <div class="ops">
+        <label>操作する人 <select id="me"><option value="2">担当 山田</option><option value="1">課長 佐藤</option><option value="0" selected>部長 鈴木</option></select></label>
+        <button type="button" id="ok">承認する</button><button type="button" id="back">取り消す</button>
+      </div>
+    </div>
+  </div>
+
+  <table class="f">
+    <tr><th>件名</th><td>業務用ノートパソコンの購入について</td></tr>
+    <tr><th>起案者</th><td>総務部 総務課 山田 太郎</td></tr>
+    <tr><th>目的</th><td>保守期限の切れた端末を入れ替え、情報漏えいの危険を減らすため。</td></tr>
+    <tr><th>内容</th><td>ノートパソコン 12 台（総務課 5 台、経理課 7 台）<br>保守 3 年つき</td></tr>
+    <tr><th>金額</th><td>2,160,000 円（税込）</td></tr>
+    <tr><th>支払時期</th><td>2027年1月末</td></tr>
+    <tr><th>添付</th><td>見積書 2 社分、現在の端末の一覧</td></tr>
+  </table>
+
+  <div class="result" id="result"></div>
+
+  <div class="log"><strong>操作の記録（画面のみ）</strong><ol id="log"></ol></div>
+</div>
+
+<p class="hint">右上の「操作する人」を選んで「承認する」を押すと、押印欄に日付印が入ります。担当 → 課長 → 部長の順にしか承認できません。押した状態はこのブラウザの中だけに保存され、どこにも送られません。<br>実際のシステムでは、誰がいつ承認したかをサーバー側に記録し、その記録から押印欄を描いてください。印影は見た目だけのもので、承認の証拠にはなりません。</p>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+    var KEY = 'stampmark-example-ringi';
+    var people = [{ label: '部長', name: '鈴木' }, { label: '課長', name: '佐藤' }, { label: '担当', name: '山田' }];
+    var state = load();
+    function load() {
+        try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.dates) && s.dates.length === 3) return s; } catch (e) {}
+        return { dates: [null, null, null], log: [] };
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+    function draw() {
+        StampMark.box('#approval', people.map(function (p, i) { return state.dates[i] ? { label: p.label, name: p.name, date: state.dates[i] } : { label: p.label }; }), { format: 'wareki' });
+        var i = +document.getElementById('me').value;
+        // 自分より右（下位）がすべて承認済みで、自分がまだのときだけ押せる
+        var ready = state.dates.slice(i + 1).every(Boolean) && !state.dates[i];
+        var undo = state.dates[i] && (i === 0 || !state.dates[i - 1]);
+        document.getElementById('ok').disabled = !ready;
+        document.getElementById('back').disabled = !undo;
+        var res = document.getElementById('result');
+        res.innerHTML = '';
+        if (state.dates.every(Boolean)) res.innerHTML = StampMark.svg({ type: 'label', name: '決裁', size: 14, rotate: -4 });
+        var log = document.getElementById('log'); log.textContent = '';
+        state.log.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; log.appendChild(li); });
+    }
+    function stamp(text) { state.log.push(new Date().toLocaleString('ja-JP') + ' ' + text); }
+    document.getElementById('me').addEventListener('change', draw);
+    document.getElementById('ok').addEventListener('click', function () {
+        var i = +document.getElementById('me').value;
+        state.dates[i] = StampMark.today(); stamp(people[i].label + ' ' + people[i].name + ' が承認'); save(); draw();
+    });
+    document.getElementById('back').addEventListener('click', function () {
+        var i = +document.getElementById('me').value;
+        state.dates[i] = null; stamp(people[i].label + ' ' + people[i].name + ' が取り消し'); save(); draw();
+    });
+    document.getElementById('clear').addEventListener('click', function () {
+        state = { dates: [null, '2026-12-23', '2026-12-22'], log: [] }; save(); draw();
+    });
+    if (!state.log.length && !state.dates.some(Boolean)) state.dates = [null, '2026-12-23', '2026-12-22'];
+    draw();
+});
+</script>
+</body>
+</html>
